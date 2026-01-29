@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --felt: #1a5f3e;
+  --gold: #d4af37;
+  --cream: #f5e6d3;
+  --dark: #0d2818;
+}
+
+body {
+  @apply bg-trio-dark text-trio-cream antialiased;
+}
+
+/* Cartas com aspecto de mesa de jogo */
+.card-face {
+  @apply rounded-xl border-2 border-trio-gold/30 shadow-lg transition-transform duration-150;
+}
+.card-face:hover {
+  @apply scale-[1.02];
+}
+.card-back {
+  @apply bg-gradient-to-br from-amber-800 to-amber-950 rounded-xl border-2 border-trio-gold/50 shadow-lg;
+}
+
+/* Animação ao revelar carta (fade + scale) */
+@keyframes card-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.card-reveal-animation {
+  animation: card-reveal 0.35s ease-out backwards;
+}
