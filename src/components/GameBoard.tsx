@@ -57,7 +57,11 @@ export function GameBoard({
     ? [...myPlayer.hand].sort((a, b) => a.value - b.value)
     : [];
 
-  /** Cartas reveladas nesta jogada; no fim do turno (sem match), endOfTurnRevealsDisplay tem as 2 cartas por 5 s */
+  /**
+   * Durante o turno: currentReveals (carta(s) revelada(s) aparecem na mesa e nos campos).
+   * Fim do turno (sem trinca): endOfTurnRevealsDisplay por 5 s. Só usamos endOfTurn quando
+   * está preenchido; ao fazer nova ação, o contexto limpa endOfTurn para não sobrescrever.
+   */
   const revealsToShow: RevealItem[] =
     endOfTurnRevealsDisplay != null && endOfTurnRevealsDisplay.length > 0
       ? endOfTurnRevealsDisplay
@@ -80,7 +84,7 @@ export function GameBoard({
         ) : null}
       </header>
 
-      {/* Mesa: duas linhas de cartas; viradas só quando reveladas no turno */}
+      {/* Mesa: duas linhas de cartas; viradas quando reveladas (no turno ou nos 5 s de fim de turno) */}
       <section className="rounded-2xl bg-trio-felt/60 border-2 border-trio-gold/30 p-6">
         <h2 className="text-trio-gold font-semibold uppercase tracking-wider mb-4 text-center text-sm">
           Mesa
@@ -97,14 +101,11 @@ export function GameBoard({
           const renderCard = (i: number) => {
             const tableCard = gameState.tableCards[i];
             if (!tableCard) return null;
-            const inReveal = gameState.currentReveals.some(
+            const revealForPosition = revealsToShow.find(
               (r) => r.source.type === "table" && r.source.tableIndex === i
             );
-            const cardToShow = inReveal
-              ? gameState.currentReveals.find(
-                  (r) => r.source.type === "table" && r.source.tableIndex === i
-                )!.card
-              : tableCard;
+            const inReveal = !!revealForPosition;
+            const cardToShow = revealForPosition?.card ?? tableCard;
             const faceUp = inReveal;
             return (
               <button
@@ -114,11 +115,13 @@ export function GameBoard({
                 onClick={() => sendGameAction({ type: "flip_table", tableIndex: i })}
                 className="disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-trio-gold rounded-xl"
               >
-                <CardFace
-                  card={cardToShow}
-                  faceUp={faceUp}
-                  size="md"
-                />
+                {faceUp ? (
+                  <div className="card-reveal-animation">
+                    <CardFace card={cardToShow} faceUp size="md" />
+                  </div>
+                ) : (
+                  <CardFace card={cardToShow} faceUp={false} size="md" />
+                )}
               </button>
             );
           };

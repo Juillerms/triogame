@@ -118,7 +118,7 @@ export function AblyRoomProvider({
             if (lastReveals?.length && !isFromMe) {
               setEndOfTurnRevealsDisplay([...lastReveals]);
               setTimeout(() => setEndOfTurnRevealsDisplay(null), END_OF_TURN_DISPLAY_MS);
-            } else if (lastReveals?.length && isFromMe) {
+            } else {
               setEndOfTurnRevealsDisplay(null);
             }
             setGameState(next);
@@ -207,6 +207,7 @@ export function AblyRoomProvider({
           }
         }, END_OF_TURN_DISPLAY_MS);
       } else {
+        setEndOfTurnRevealsDisplay(null);
         setGameState(newState);
         if (channelRef) {
           channelRef.channel.publish("message", {
